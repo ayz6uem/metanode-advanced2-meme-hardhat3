@@ -8,7 +8,7 @@ describe("DuggeeToken", async function () {
   const publicClient = await viem.getPublicClient();
 
   it("Test init", async function () {
-    const DuggeeToken = await viem.deployContract("DuggeeToken", [1_000_000 * 10**18]);
+    const DuggeeToken = await viem.deployContract("DuggeeToken", [0xeE567Fe1712Faf6149d80dA1E6934E354124CfE3, 1_000_000 * 10**18]);
   });
 
 });

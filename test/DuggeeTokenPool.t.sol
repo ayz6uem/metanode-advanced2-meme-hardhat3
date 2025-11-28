@@ -16,7 +16,7 @@ contract DuggeeTokenPoolTest is Test {
     DuggeeTokenPool pool;
 
     function setUp() public {
-        duggeeToken = new DuggeeToken(1_000_000 * 10**18);
+        duggeeToken = new DuggeeToken(0xeE567Fe1712Faf6149d80dA1E6934E354124CfE3, 1_000_000 * 10**18);
         duggeeToken.transfer(wallet, 500_000 * 10**18);
 
         token = new MockERC20("USDT Token", "USDT");

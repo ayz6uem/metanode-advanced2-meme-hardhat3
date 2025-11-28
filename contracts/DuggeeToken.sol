@@ -2,7 +2,9 @@
 pragma solidity ^0.8.28;
 
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
+import "@uniswap/v2-periphery/contracts/UniswapV2Router02.sol";
 
 /**
  * @title DuggeeToken - SHIB风格的Meme代币合约
@@ -51,6 +53,10 @@ contract DuggeeToken is ERC20, Ownable {
      * 用于判断是否需要重置每日交易计数器
      */
     mapping(address => uint256) public lastTxDay;
+    /**
+     * @dev uniswapv2 地址
+     */
+    UniswapV2Router02 public immutable router;
     // ========== 构造函数 ==========
 
     /**
@@ -62,8 +68,9 @@ contract DuggeeToken is ERC20, Ownable {
      * 2. 设置合约部署者为所有者
      * 3. 将初始供应量铸造给合约部署者
      */
-    constructor(uint256 initialSupply) ERC20("DuggeeToken", "DUG") Ownable(msg.sender) {
+    constructor(address unswaipRouter2Address, uint256 initialSupply) ERC20("DuggeeToken", "DUG") Ownable(msg.sender) {
         _mint(msg.sender, initialSupply);
+        router = UniswapV2Router02(unswaipRouter2Address);
     }
 
     // ========== 事件 ==========
@@ -212,6 +219,29 @@ contract DuggeeToken is ERC20, Ownable {
      */
     function setTaxPercentage(uint256 newTaxPercentage) external onlyOwner {
         taxPercentage = newTaxPercentage;
+    }
+    
+
+    function addLiquidity(uint amount, uint amountMin, 
+        address token, uint tokenAmount, uint tokenAmountMin
+    ) external {
+        require(transferFrom(msg.sender, address(this), amount), "token transfer fail");
+        approve(address(router), amount);
+        
+        IERC20 erc20Token = IERC20(token);
+        require(erc20Token.transferFrom(msg.sender, address(this), tokenAmount), "token transfer fail");
+        erc20Token.approve(address(router), tokenAmount);
+
+        router.addLiquidityETH(
+            address(this),
+            token,
+            amount,
+            tokenAmount,
+            amountMin,
+            tokenAmountMin,
+            msg.sender,
+            block.timestamp + 10 minutes
+        );
     }
 
 }
